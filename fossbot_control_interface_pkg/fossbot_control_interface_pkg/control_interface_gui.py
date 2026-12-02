@@ -1,8 +1,10 @@
 import tkinter as tk
-
-
-def window_creation():
+command = 'stop'
+def window_creation(callback):
     window = tk.Tk()
+    def update_ros():
+            callback()
+            window.after(10, update_ros)
     window.title("FOSSBot Control GUI")
     window.geometry("400x400")
     window.resizable(False, False)
@@ -89,25 +91,36 @@ def window_creation():
         fill="white", font=("Arial", 10, "bold")
     )
     canvas.bind("<Button-1>", logic)
+    window.after(10, update_ros)
     window.mainloop()
 
 def logic(coordinate):
-
+    global command
     if(coordinate.x > 150 and coordinate.x < 250 and coordinate.y < 150):
         print('forward')
+        command = 'forward'
     if(coordinate.x > 150 and coordinate.x < 250 and coordinate.y > 250):
-        print('backward')    
+        print('backward')
+        command = 'backward'    
     if(coordinate.y > 150 and coordinate.y < 250 and coordinate.x < 150):
         print('left')
+        command = 'left'
     if(coordinate.y > 150 and coordinate.y < 250 and coordinate.x > 250):
-        print('right')    
+        print('right') 
+        command = 'right'   
     if(coordinate.x > 150 and coordinate.x < 250 and coordinate.y > 150 and coordinate.y < 183):
         print('increase speed')
+        command = 'increase speed'
     if(coordinate.x > 150 and coordinate.x < 250 and coordinate.y > 183 and coordinate.y < 216):
         print('STOP')
+        command = 'stop'
     if(coordinate.x > 150 and coordinate.x < 250 and coordinate.y > 216 and coordinate.y < 249):
-        print('decrease speed')   
+        print('decrease speed')
+        command = 'decrease speed'   
         
     print(f"X: {coordinate.x}, Y: {coordinate.y}")
 if __name__ == "__main__":
     window_creation()
+    
+def SendCommand():
+    return command
