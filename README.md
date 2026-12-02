@@ -4,7 +4,7 @@ A Python-based graphical control interface for the FOSSBot mobile robot.
 # Authors
 **Borys Ovsiyenko**
 **Pavel Soshko**
-The project uses ROS 2 for robot communication and Tkinter for the graphical user interface (GUI).
+# The project uses ROS 2 for robot communication and Tkinter for the graphical user interface.
 
 ## Current features
 
@@ -12,8 +12,10 @@ The project uses ROS 2 for robot communication and Tkinter for the graphical use
 - Predefined velocity is being sent to the `/cmd_vel` topic.
 - Graphical control panel created with Tkinter.
 - Receiving mouse commands and coordinate logging.
-
-The ROS 2 publisher and GUI for now work do not linked. Integration will be done later. 
+- Robot moves in four directions: forward, backward, left and right.
+- Ability to stop the robot using the graphical control panel.
+- Startup with launch file
+- Configurable velocity parameters
 
 ## GUI controls
 
@@ -27,7 +29,7 @@ The ROS 2 publisher and GUI for now work do not linked. Integration will be done
 | STOP | Stop the robot |
 | - Speed | Decrease movement speed |
 
-Currently, GUI clicks print the selected command to the terminal, but not sending it to the actual control node.
+Currently, GUI clicks print the selected command to the terminal, and sending it to the actual control node. Increase and descrease functions currently do not work.
 
 ## Project structure
 
@@ -37,6 +39,8 @@ fossbot_control_interface_pkg/
 │   ├── __init__.py
 │   ├── control_interface.py
 │   └── control_interface_gui.py
+├── launch/
+│   └── control.launch.py
 ├── resource/
 ├── test/
 ├── LICENSE
@@ -48,7 +52,7 @@ fossbot_control_interface_pkg/
 ## Requirements
 
 - Python 3
-- ROS 2 with `rclpy` and `geometry_msgs`
+- ROS 2 with `rclpy`, `geometry_msgs`, `launcg` and `launch_ros`
 - Tkinter
 - FOSSBotEduSim repository for simulation
 
@@ -67,20 +71,25 @@ colcon build --symlink-install --packages-select fossbot_control_interface_pkg
 source install/setup.bash
 ```
 
-### Run the ROS 2 publisher
-
-With the simulator running:
+### Run the Gazebo simulation
 
 ```bash
-ros2 run fossbot_control_interface_pkg control_interface
+ros2 launch fossbot_educational_description single.launch.py
 ```
 
-**The current publisher sends a fixed forward velocity command. Run it in a Gazebo simulation environment**
+### Run the control interface
 
-### Run the GUI
-
-From the root of this repository, in an environment with Tkinter and graphical display support:
+While the simulator running, open a second terminal in the ROS 2 environment:
 
 ```bash
-python3 fossbot_control_interface_pkg/fossbot_control_interface_pkg/control_interface_gui.py
+source install/setup.bash
+ros2 launch fossbot_control_interface_pkg control.launch.py
 ```
+The launch file automatically starts the ROS 2 controller with the GUI panel and sets the velocity parameters from launch file.
+
+### Parameter configuration
+Linear and rotational velocity values can be modified directly in the launch/control.launch.py file. Parameters for stop command do not exist. They can be modified directly in the control node.
+
+### Robot control
+
+For now, you can use the graphical control panel to move the robot forward, backward, turn left or right, and stop its movement.
